@@ -47,6 +47,7 @@ Guidelines:
 - Update existing entries when their status changes or they are resolved.
 - Do not mark an issue as resolved without verification.
 - Do not silently remove existing findings.
+- Never modify `RECAP.md`, if any changes was added, write it into `PROGRESS.md`, however if `PROGRESS.md` doesn't exist, do not create, proceed to tell the changes to user.
 
 ## 4. Missing Files
 

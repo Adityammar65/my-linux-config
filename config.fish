@@ -1,9 +1,7 @@
 source /usr/share/cachyos-fish-config/cachyos-config.fish
 oh-my-posh init fish --config ~/material.omp.json | source
 # overwrite greeting
-# potentially disabling fastfetch
-#function fish_greeting
-#    # smth smth
+# potentially disabling fastfetch function fish_greeting # smth smth
 #end
 oh-my-posh init fish | source
 
@@ -18,7 +16,7 @@ if status is-login; or status is-interactive
     end
 end
 
-# Hermes Agent command
+# Autostart 9router
 fish_add_path "$HOME/.local/bin"
 
 # bun
@@ -29,42 +27,84 @@ set --export PATH $BUN_INSTALL/bin $PATH
 
 # google docs
 function docs
-    helium-browser "https://docs.google.com/document/u/1/?tgif=d" >/dev/null 2>&1 &
+    nohup helium-browser "https://docs.google.com/document/u/1/?tgif=d" >/dev/null 2>&1 &
+    disown
 end
 
 # chatgpt
 function gpt
-    helium-browser "https://chatgpt.com" >/dev/null 2>&1 &
+    nohup helium-browser "https://chatgpt.com" >/dev/null 2>&1 &
+    disown
 end
 
 # google drive
 function drive
-    helium-browser "https://drive.google.com/drive/my-drive?hl=ID" >/dev/null 2>&1 &
+    nohup helium-browser "https://drive.google.com/drive/my-drive?hl=ID" >/dev/null 2>&1 &
+    disown
 end
 
 # google classroom
 function classroom
-    helium-browser "https://classroom.google.com/u/1/" >/dev/null 2>&1 &
+    nohup helium-browser "https://classroom.google.com/u/1/" >/dev/null 2>&1 &
+    disown
 end
 
 # github
 function github
-    helium-browser "https://github.com/" >/dev/null 2>&1 &
+    nohup helium-browser "https://github.com/" >/dev/null 2>&1 &
+    disown
 end
 
 # youtube
 function yt
-    helium-browser "https://youtube.com/" >/dev/null 2>&1 &
+    nohup helium-browser "https://youtube.com/" >/dev/null 2>&1 &
+    disown
 end
 
 # figma
 function figma
-    helium-browser "https://www.figma.com/files/team/1060894060228597026/recents-and-sharing/recently-viewed?fuid=1060894054406811435" >/dev/null 2>&1 &
+    nohup helium-browser "https://www.figma.com/files/team/1060894060228597026/recents-and-sharing/recently-viewed?fuid=1060894054406811435" >/dev/null 2>&1 &
+    disown
 end
 
 # 9router dashboard
 function 9rd
-    helium-browser "http://localhost:20128" >/dev/null 2>&1 &
+    nohup helium-browser "http://localhost:20128" >/dev/null 2>&1 &
+    disown
+end
+
+# dashboard mhs
+function mhs
+    nohup helium-browser "https://mhs.amikom.ac.id" >/dev/null 2>&1 &
+    disown
+end
+
+# websearch
+function websearch
+    if test "$argv[1]" = -u
+        if test (count $argv) -lt 2
+            echo "Penggunaan: websearch -u <url>"
+            return 1
+        end
+
+        nohup helium-browser "$argv[2]" >/dev/null 2>&1 &
+
+    else if test "$argv[1]" = -k
+        if test (count $argv) -lt 2
+            echo "Penggunaan: websearch -k <keyword>"
+            return 1
+        end
+
+        set -l keyword (string join ' ' $argv[2..-1])
+        set -l url "https://www.google.com/search?q="(string escape --style=url "$keyword")
+
+        nohup helium-browser "$url" >/dev/null 2>&1 &
+
+    else
+        nohup helium-browser >/dev/null 2>&1 &
+    end
+
+    disown
 end
 
 # localhost
@@ -75,7 +115,72 @@ function localhost --description "Open localhost in browser"
         set port $argv[2]
     end
 
-    helium-browser "http://localhost:$port" >/dev/null 2>&1 &
+    nohup helium-browser "http://localhost:$port" >/dev/null 2>&1 &
+    disown
+end
+
+# spotify
+function spotify
+    nohup flatpak run com.spotify.Client >/dev/null 2>&1 &
+    disown
+end
+
+# google keep | notes
+function notes
+    nohup helium-browser "https://keep.google.com/u/0/?ec=wgc-keep-hero-goto#home" >/dev/null 2>&1 &
+    disown
+end
+
+# nmcli
+function con
+    switch $argv[1]
+        case -r rescan
+            nmcli device wifi rescan
+            and nmcli device wifi list
+
+        case -l list
+            nmcli device wifi list
+
+        case -u up
+            if test (count $argv) -lt 2
+                echo "Penggunaan: con -u <nama-koneksi>"
+                return 1
+            end
+            nmcli connection up "$argv[2]"
+
+        case -d down
+            if test (count $argv) -lt 2
+                echo "Penggunaan: con -d <nama-koneksi>"
+                return 1
+            end
+            nmcli connection down "$argv[2]"
+
+        case '*'
+            echo "Penggunaan: con [opsi]"
+            echo ""
+            echo "Opsi:"
+            echo "  -r, rescan     Rescan jaringan"
+            echo "  -l, list       List jaringan tersedia"
+            echo "  -u, up         Connect ke jaringan"
+            echo "  -d, down       Disconnect dari jaringan"
+            return 1
+    end
+end
+
+# fish config
+function nvf
+    nvim ~/.config/fish/config.fish
+end
+
+# reload fish config
+function sf
+    source ~/.config/fish/config.fish
+end
+
+# mendeley
+function mendeley
+    nohup helium-browser "https://www.mendeley.com/reference-manager/library/all-references" >/dev/null 2>&1 &
+    disown
 end
 
 # alias
@@ -89,34 +194,137 @@ if status is-interactive
     alias dcudb 'sudo docker compose up -d --build'
     alias dl 'docker logs -f'
     alias di 'docker images'
+    alias dip 'docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' '
+    alias dk 'docker kill'
+    alias cat ccat
+    alias nv nvim
+    alias nv. 'nvim .'
 end
 
 # cheatsheet
 function cheatsheet
-    echo "=== CHEATSHEET ==="
+    set -l tampilkan_semua false
 
-    echo ""
+    if test (count $argv) -eq 0
+        set tampilkan_semua true
+    end
 
-    echo Shortcuts
-    echo "docs   : google docs"
-    echo "gpt    : web chatgpt"
-    echo "drive  : google drive"
-    echo "classroom: google classroom"
-    echo "github : github"
-    echo "yt     : youtube"
-    echo "figma  : figma"
-    echo "9rd    : 9router dashboard"
+    # Bantuan
+    if contains -- -h $argv
+        echo "=== BANTUAN CHEATSHEET ==="
+        echo ""
+        echo "cheatsheet : Menampilkan semua kategori"
+        echo "cheatsheet -shortcut : Menampilkan shortcut"
+        echo "cheatsheet -docker : Menampilkan alias Docker"
+        echo "cheatsheet -nvim : Menampilkan keybind Neovim"
+        echo "cheatsheet -find : Menampilkan perintah pencarian file"
+        echo "cheatsheet -kitty : Menampilkan keybind kitty"
+        echo "cheatsheet -h : Menampilkan bantuan"
+        return
+    end
 
-    echo ""
+    # Validasi argumen
+    for arg in $argv
+        if not contains -- $arg -shortcut -docker -nvim -find -h -kitty -helium
+            echo "Opsi tidak dikenal: $arg"
+            echo "Gunakan 'cheatsheet -h' untuk melihat bantuan."
+            return 1
+        end
+    end
 
-    echo "Docker Alias"
-    echo "dps    : docker ps"
-    echo "dcu    : sudo docker compose up"
-    echo "dcd    : sudo docker compose down"
-    echo "dcr    : sudo docker compose restart"
-    echo "dcb    : sudo docker compose build"
-    echo "dcud   : sudo docker compose up -d"
-    echo "dcudb  : sudo docker compose up -d --build"
-    echo "dl     : docker logs -f"
-    echo "di     : docker images"
+    # Shortcut
+    if test "$tampilkan_semua" = true; or contains -- -shortcut $argv
+        echo "=== SHORTCUT ==="
+        echo ""
+        echo "docs : Google Docs"
+        echo "gpt : ChatGPT Web"
+        echo "drive : Google Drive"
+        echo "classroom : Google Classroom"
+        echo "github : GitHub"
+        echo "yt : YouTube"
+        echo "figma : Figma"
+        echo "9rd : Dashboard 9router"
+        echo "mhs : dashboard mhs amikom"
+        echo "websearch : Membuka Helium Browser"
+        echo "localhost -p {port}: Membuka localhost sesuai port"
+        echo "spotify : spotify"
+        echo "notes : google keep"
+        echo "con : nmcli quick control"
+        echo "nvf : config fish"
+        echo "sf : reload config fish"
+        echo "mendeley : mendeley web"
+        echo ""
+    end
+
+    # Docker
+    if test "$tampilkan_semua" = true; or contains -- -docker $argv
+        echo "=== ALIAS DOCKER ==="
+        echo ""
+        echo "dps : docker ps"
+        echo "dcu : sudo docker compose up"
+        echo "dcd : sudo docker compose down"
+        echo "dcr : sudo docker compose restart"
+        echo "dcb : sudo docker compose build"
+        echo "dcud : sudo docker compose up -d"
+        echo "dcudb : sudo docker compose up -d --build"
+        echo "dl : docker logs -f"
+        echo "di : docker images"
+        echo "dip : docker inspect ip address"
+        echo "dk : docker kill"
+        echo ""
+    end
+
+    # Neovim
+    if test "$tampilkan_semua" = true; or contains -- -nvim $argv
+        echo "=== KEYBIND / PERINTAH NEOVIM ==="
+        echo ""
+        echo "/keyword (mode command) : Mencari kata ke bawah"
+        echo "?keyword (mode command) : Mencari kata ke atas"
+        echo "e <file> (mode command) : Membuka file"
+        echo "e <path-to-file/file> : Membuka file di folder lain"
+        echo "Shift + L/H : Berpindah tab"
+        echo "gg : Menuju baris pertama"
+        echo "Shift + G : Menuju baris terakhir"
+        echo "Double Space : Pencarian file global"
+        echo "Space + e : Buka/tutup sidebar"
+        echo "Space + ft : Membuka terminal"
+        echo "Ctrl + d (mode terminal) : Menutup terminal"
+        echo "Space + sg : Pencarian teks global"
+        echo "Space + bd : Menutup buffer"
+        echo "cd <path> (mode command) : Pindah direktori"
+        echo "=== ALIAS ==="
+        echo "nv. : nvim dir saat ini"
+        echo "nv <path> : nvim ke path tertentu"
+        echo ""
+    end
+
+    # Find
+    if test "$tampilkan_semua" = true; or contains -- -find $argv
+        echo "=== PERINTAH PENCARIAN FILE ==="
+        echo ""
+        echo "find . -name <file> : Mencari file (peka huruf besar/kecil)"
+        echo "find . -iname <file> : Mencari file (tidak peka huruf besar/kecil)"
+        echo "find . -type f : Hanya mencari file"
+        echo "find . -type d : Hanya mencari direktori"
+        echo "find /home : Mencari di dalam direktori home/folder lain tergantung argumen"
+        echo ""
+    end
+
+    # kitty
+    if test "$tampilkan_semua" = true; or contains -- -kitty $argv
+        echo "=== KEYBIND KITTY ==="
+        echo ""
+        echo "ctrl + Shift + w : Close tab"
+        echo "ctrl + l : clear terminal"
+        echo ""
+    end
+
+    # helium
+    if test "$tampilkan_semua" = true; or contains -- -helium $argv
+        echo "=== KEYBIND HELIUM ==="
+        echo ""
+        echo "ctrl + t : new tab"
+        echo "ctrl + l : edit url"
+        echo ""
+    end
 end
