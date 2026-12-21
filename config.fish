@@ -199,6 +199,7 @@ if status is-interactive
     alias cat ccat
     alias nv nvim
     alias nv. 'nvim .'
+    alias merge ec
 end
 
 # cheatsheet
@@ -219,13 +220,16 @@ function cheatsheet
         echo "cheatsheet -nvim : Menampilkan keybind Neovim"
         echo "cheatsheet -find : Menampilkan perintah pencarian file"
         echo "cheatsheet -kitty : Menampilkan keybind kitty"
+        echo "cheatsheet -cline : workflows cline"
+        echo "cheatsheet -helium : keybind helium"
+        echo "cheatsheet -merge : keybind merge editor"
         echo "cheatsheet -h : Menampilkan bantuan"
         return
     end
 
     # Validasi argumen
     for arg in $argv
-        if not contains -- $arg -shortcut -docker -nvim -find -h -kitty -helium
+        if not contains -- $arg -shortcut -docker -nvim -find -h -kitty -helium -cline -merge
             echo "Opsi tidak dikenal: $arg"
             echo "Gunakan 'cheatsheet -h' untuk melihat bantuan."
             return 1
@@ -253,6 +257,7 @@ function cheatsheet
         echo "nvf : config fish"
         echo "sf : reload config fish"
         echo "mendeley : mendeley web"
+        echo "merge : merge editor TUI (easy conflict)"
         echo ""
     end
 
@@ -292,6 +297,23 @@ function cheatsheet
         echo "Space + sg : Pencarian teks global"
         echo "Space + bd : Menutup buffer"
         echo "cd <path> (mode command) : Pindah direktori"
+        echo "u : undo"
+        echo "ctrl + r : redo"
+        echo "shift + i : insert di awal baris"
+        echo "shift + o : insert baris baru diatas"
+        echo "o : insert baris baru dibawah"
+        echo "shift + j : pindahkan baris dibawah ke baris kursor"
+        echo "w : awal baris selanjutnya"
+        echo "0 : awal baris (indent termasuk)"
+        echo "shift + 4 : akhir baris"
+        echo "^ : awal baris (tidak termasuk indent)"
+        echo "yy : copy 1 baris"
+        echo "dd : delete 1 baris"
+        echo "c (visual mode) : ganti kata"
+        echo "ctrl + v : visual mode multi line"
+        echo "n : next keyword (search mode)"
+        echo "# : previous keywprd (search mode)"
+        echo ""
         echo "=== ALIAS ==="
         echo "nv. : nvim dir saat ini"
         echo "nv <path> : nvim ke path tertentu"
@@ -325,6 +347,37 @@ function cheatsheet
         echo ""
         echo "ctrl + t : new tab"
         echo "ctrl + l : edit url"
+        echo ""
+    end
+
+    # cline
+    if test "$tampilkan_semua" = true; or contains -- -cline $argv
+        echo "=== CLINE WORKFLOWS ==="
+        echo ""
+        echo "/approve-edit : setujui edit"
+        echo "/approve-plan : setujui plan"
+        echo "/approve-fix : setujui perbaikan"
+        echo "/ignore-context : no context"
+        echo "/start-planning : awal planning"
+        echo "/triage : review recap"
+        echo ""
+    end
+
+    # merge editor
+    if test "$tampilkan_semua" = true; or contains -- -merge $argv
+        echo "=== EASY CONFLICT KEYBIND ==="
+        echo ""
+        echo "n : next conflict"
+        echo "p : previous conflict"
+        echo "h : pilih ours"
+        echo "l : pilih theirs"
+        echo "o : apply ours"
+        echo "t : apply theirs"
+        echo "b : apply both"
+        echo "r : apply base"
+        echo "w : simpan"
+        echo "q : quit"
+        echo "u : undo"
         echo ""
     end
 end
