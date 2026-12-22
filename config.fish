@@ -313,6 +313,7 @@ function cheatsheet
         echo "ctrl + v : visual mode multi line"
         echo "n : next keyword (search mode)"
         echo "# : previous keywprd (search mode)"
+        echo "ctrl + h : toggle kursor ke sidebar"
         echo ""
         echo "=== ALIAS ==="
         echo "nv. : nvim dir saat ini"
